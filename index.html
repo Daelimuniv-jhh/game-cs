@@ -239,6 +239,62 @@
         letter-spacing: 0.02em;
       }
 
+      .rules-status-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+      }
+
+      .rules-stress-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        color: #cbd5e1;
+      }
+
+      .stress-label {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .stress-label.safe {
+        color: #34d399;
+      }
+
+      .stress-label.warn {
+        color: #fbbf24;
+      }
+
+      .stress-label.danger {
+        color: #f87171;
+      }
+
+      .stress-track {
+        width: 110px;
+        height: 7px;
+        background-color: var(--surface-dark-card);
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+      }
+
+      .stress-fill {
+        width: 0%;
+        height: 100%;
+        background-color: #10b981;
+        transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+      }
+
+      .stress-fill.warn {
+        background-color: var(--accent-amber);
+      }
+
+      .stress-fill.danger {
+        background-color: #ef4444;
+      }
+
       .rules-timer-status {
         display: flex;
         align-items: center;
@@ -248,7 +304,7 @@
       }
 
       .timer-track {
-        width: 150px;
+        width: 140px;
         height: 7px;
         background-color: var(--surface-dark-card);
         border-radius: 999px;
@@ -645,8 +701,55 @@
       }
 
       .action-guide {
-        font-size: 0.86rem;
+        font-size: 0.83rem;
         color: #cbd5e1;
+        flex: 1 1 220px;
+      }
+
+      .action-guide.notice {
+        color: #93c5fd;
+        font-weight: 600;
+      }
+
+      .counter-items {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn-item {
+        background-color: var(--surface-elevated);
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        padding: 8px 13px;
+        min-height: 40px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .btn-item-bacchus {
+        border-color: rgba(56, 189, 248, 0.42);
+        color: #bae6fd;
+      }
+
+      .btn-item-bacchus:hover:not(:disabled) {
+        background-color: rgba(14, 165, 233, 0.2);
+      }
+
+      .btn-item-coffee {
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #fde68a;
+      }
+
+      .btn-item-coffee:hover:not(:disabled) {
+        background-color: rgba(245, 158, 11, 0.2);
+      }
+
+      .btn-item:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        transform: none;
       }
 
       .action-buttons {
@@ -924,6 +1027,10 @@
         color: var(--text-main);
       }
 
+      .summary-title.fired {
+        color: #f87171;
+      }
+
       .summary-subtitle {
         font-size: 0.9rem;
         color: var(--text-muted);
@@ -1076,6 +1183,12 @@
         .summary-stats {
           grid-template-columns: 1fr;
         }
+        .counter-items {
+          width: 100%;
+        }
+        .counter-items .btn {
+          flex: 1;
+        }
         .action-buttons {
           width: 100%;
         }
@@ -1091,6 +1204,7 @@
         .btn,
         .doc-card,
         .timer-fill,
+        .stress-fill,
         .screen-glow {
           transition: none;
         }
@@ -1152,10 +1266,18 @@
       <section class="rules-panel" aria-label="오늘의 근무 규칙">
         <div class="rules-header">
           <h2 id="rules-title" class="rules-title">Day 1 · 오늘의 근무 규칙</h2>
-          <div class="rules-timer-status">
-            <span id="rules-timer-label" class="tabular">응대 남은 시간 30초</span>
-            <div class="timer-track" aria-hidden="true">
-              <div id="timer-fill" class="timer-fill"></div>
+          <div class="rules-status-group">
+            <div class="rules-stress-status" aria-live="polite">
+              <span id="stress-label" class="stress-label safe tabular">스트레스 0% (안정)</span>
+              <div class="stress-track" aria-hidden="true">
+                <div id="stress-fill" class="stress-fill"></div>
+              </div>
+            </div>
+            <div class="rules-timer-status">
+              <span id="rules-timer-label" class="tabular">응대 남은 시간 30초</span>
+              <div class="timer-track" aria-hidden="true">
+                <div id="timer-fill" class="timer-fill"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1237,11 +1359,29 @@
           </div>
         </section>
 
-        <!-- Decision Buttons -->
-        <section id="decision-dock" class="action-dock" aria-label="판정 선택">
-          <p class="action-guide">
-            서류를 눌러 크게 확인할 수 있습니다. 모순 여부를 확인한 뒤 승인 또는 거절을 선택하세요.
+        <!-- Decision Buttons & Recovery Items -->
+        <section id="decision-dock" class="action-dock" aria-label="판정 선택 및 회복 아이템">
+          <p id="action-guide" class="action-guide">
+            서류를 눌러 확대 확인 후 승인 또는 거절을 선택하세요.
           </p>
+          <div class="counter-items" aria-label="카운터 회복 아이템">
+            <button
+              id="btn-item-bacchus"
+              type="button"
+              class="btn btn-item btn-item-bacchus"
+              title="스트레스를 40% 낮춥니다"
+            >
+              박카스 (-40% · 2개)
+            </button>
+            <button
+              id="btn-item-coffee"
+              type="button"
+              class="btn btn-item btn-item-coffee"
+              title="현재 손님의 제한 시간을 15초 연장합니다 (손님당 1회)"
+            >
+              커피 (+15초 · 2개)
+            </button>
+          </div>
           <div class="action-buttons">
             <button id="btn-approve" type="button" class="btn btn-approve">
               승인 (단축키 A)
@@ -1398,6 +1538,12 @@
         const PENALTY_AMOUNT = 1000;
         const MIN_WAGE = 5000;
         const CUSTOMER_TIME_LIMIT = 30; // 손님당 제한 시간(초)
+        const STRESS_MAX = 100;
+        const STRESS_WRONG_DELTA = 40;
+        const INITIAL_BACCHUS_COUNT = 2;
+        const INITIAL_COFFEE_COUNT = 2;
+        const BACCHUS_STRESS_RELIEF = 40;
+        const COFFEE_TIME_EXTEND_SEC = 15;
         const BEST_WAGE_STORAGE_KEY = "nightstore_stage1_best_wage";
         const MUTE_STORAGE_KEY = "nightstore_sound_muted";
 
@@ -1622,7 +1768,15 @@
           wage: BASE_WAGE,
           penalty: 0,
           correctCount: 0,
-          phase: "PLAYING", // PLAYING | FEEDBACK | DAY_SUMMARY | FINISHED
+          stress: 0,
+          items: {
+            bacchus: INITIAL_BACCHUS_COUNT,
+            coffee: INITIAL_COFFEE_COUNT
+          },
+          coffeeUsedThisCustomer: false,
+          customerMaxMs: CUSTOMER_TIME_LIMIT * 1000,
+          isFired: false,
+          phase: "PLAYING", // PLAYING | FEEDBACK | DAY_SUMMARY | FINISHED | GAME_OVER
           remainingMs: CUSTOMER_TIME_LIMIT * 1000,
           timerId: null,
           lastTickAt: 0,
@@ -1642,6 +1796,8 @@
           btnMute: document.getElementById("btn-mute"),
           rulesTitle: document.getElementById("rules-title"),
           rulesGrid: document.getElementById("rules-grid"),
+          stressLabel: document.getElementById("stress-label"),
+          stressFill: document.getElementById("stress-fill"),
           rulesTimerLabel: document.getElementById("rules-timer-label"),
           timerFill: document.getElementById("timer-fill"),
           gameStage: document.getElementById("game-stage"),
@@ -1662,6 +1818,9 @@
           couponCardBody: document.getElementById("coupon-card-body"),
           receiptCardBody: document.getElementById("receipt-card-body"),
           decisionDock: document.getElementById("decision-dock"),
+          actionGuide: document.getElementById("action-guide"),
+          btnItemBacchus: document.getElementById("btn-item-bacchus"),
+          btnItemCoffee: document.getElementById("btn-item-coffee"),
           feedbackDock: document.getElementById("feedback-dock"),
           feedbackHeading: document.getElementById("feedback-heading"),
           feedbackReason: document.getElementById("feedback-reason"),
@@ -1731,6 +1890,13 @@
             } else if (kind === "wrong") {
               playTone(220.0, 0, 0.12, "sawtooth", 0.08);
               playTone(164.81, 0.1, 0.18, "sawtooth", 0.08);
+            } else if (kind === "recover") {
+              playTone(440.0, 0, 0.08, "sine", 0.1);
+              playTone(659.25, 0.07, 0.14, "sine", 0.1);
+            } else if (kind === "gameover") {
+              playTone(246.94, 0, 0.14, "sawtooth", 0.08);
+              playTone(196.0, 0.13, 0.14, "sawtooth", 0.08);
+              playTone(146.83, 0.26, 0.24, "sawtooth", 0.09);
             } else if (kind === "dayclear") {
               playTone(523.25, 0, 0.09, "triangle", 0.1);
               playTone(659.25, 0.08, 0.09, "triangle", 0.1);
@@ -1852,7 +2018,7 @@
         }
 
         function updateTimerDisplay() {
-          const totalMs = CUSTOMER_TIME_LIMIT * 1000;
+          const totalMs = state.customerMaxMs || CUSTOMER_TIME_LIMIT * 1000;
           const clampedMs = Math.max(0, state.remainingMs);
           const seconds = Math.ceil(clampedMs / 1000);
           const ratio = Math.max(0, Math.min(1, clampedMs / totalMs));
@@ -1867,6 +2033,8 @@
               ? (isUrgent ? "마감 임박 " : "응대 남은 시간 ") + seconds + "초"
               : state.phase === "FEEDBACK"
               ? "판정 완료"
+              : state.phase === "GAME_OVER"
+              ? "근무 종료 (해고)"
               : "일차 정산";
 
           els.timerFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
@@ -1880,7 +2048,8 @@
 
         function startTimer() {
           stopTimer();
-          state.remainingMs = CUSTOMER_TIME_LIMIT * 1000;
+          state.customerMaxMs = CUSTOMER_TIME_LIMIT * 1000;
+          state.remainingMs = state.customerMaxMs;
           state.lastTickAt = Date.now();
           updateTimerDisplay();
 
@@ -1932,6 +2101,46 @@
           });
         }
 
+        function renderStressAndItems() {
+          const pct = Math.max(0, Math.min(STRESS_MAX, state.stress));
+          let levelClass = "safe";
+          let levelText = "안정";
+          if (pct >= 75) {
+            levelClass = "danger";
+            levelText = pct >= STRESS_MAX ? "한계" : "위험";
+          } else if (pct >= 40) {
+            levelClass = "warn";
+            levelText = "주의";
+          }
+
+          els.stressLabel.textContent =
+            "스트레스 " + pct + "% (" + levelText + ")";
+          els.stressLabel.className = "stress-label tabular " + levelClass;
+
+          els.stressFill.style.width = pct + "%";
+          els.stressFill.className =
+            "stress-fill" +
+            (levelClass === "danger"
+              ? " danger"
+              : levelClass === "warn"
+              ? " warn"
+              : "");
+
+          els.btnItemBacchus.textContent =
+            "박카스 (-" + BACCHUS_STRESS_RELIEF + "% · " + state.items.bacchus + "개)";
+          els.btnItemBacchus.disabled =
+            state.phase !== "PLAYING" ||
+            state.items.bacchus <= 0 ||
+            state.stress <= 0;
+
+          els.btnItemCoffee.textContent =
+            "커피 (+" + COFFEE_TIME_EXTEND_SEC + "초 · " + state.items.coffee + "개)";
+          els.btnItemCoffee.disabled =
+            state.phase !== "PLAYING" ||
+            state.items.coffee <= 0 ||
+            state.coffeeUsedThisCustomer;
+        }
+
         function renderHud() {
           const dayConfig = DAYS_CONFIG[state.dayIndex];
           const dayTotal = dayConfig.customerIndices.length;
@@ -1940,6 +2149,7 @@
           els.hudProgress.textContent = displayNum + " / " + dayTotal;
           els.hudWage.textContent = formatWon(state.wage);
           els.hudPenalty.textContent = formatWon(state.penalty);
+          renderStressAndItems();
           updateTimerDisplay();
         }
 
@@ -2115,6 +2325,7 @@
           state.currentIndex = dayConfig.customerIndices[state.dayCustomerPos];
           const customer = CUSTOMERS[state.currentIndex];
           state.phase = "PLAYING";
+          state.coffeeUsedThisCustomer = false;
           closeModal();
 
           renderRulesForDay(dayConfig.day);
@@ -2124,6 +2335,9 @@
           els.decisionDock.classList.remove("hidden");
           els.feedbackDock.classList.add("hidden");
           els.feedbackDock.classList.remove("correct", "wrong");
+          els.actionGuide.textContent =
+            "서류를 눌러 확대 확인 후 승인 또는 거절을 선택하세요.";
+          els.actionGuide.classList.remove("notice");
 
           populateAssetFrame(
             els.customerPortraitSlot,
@@ -2153,7 +2367,13 @@
         }
 
         function openModal(docKind) {
-          if (state.phase === "FINISHED" || state.phase === "DAY_SUMMARY") return;
+          if (
+            state.phase === "FINISHED" ||
+            state.phase === "DAY_SUMMARY" ||
+            state.phase === "GAME_OVER"
+          ) {
+            return;
+          }
           const customer = CUSTOMERS[state.currentIndex];
           state.activeModalDoc = docKind;
 
@@ -2187,6 +2407,50 @@
           els.docModal.classList.add("hidden");
         }
 
+        function useBacchus() {
+          if (
+            state.phase !== "PLAYING" ||
+            state.items.bacchus <= 0 ||
+            state.stress <= 0
+          ) {
+            return;
+          }
+          state.items.bacchus -= 1;
+          state.stress = Math.max(0, state.stress - BACCHUS_STRESS_RELIEF);
+          playSoundEffect("recover");
+          els.actionGuide.textContent =
+            "박카스를 마셔 스트레스가 " +
+            BACCHUS_STRESS_RELIEF +
+            "% 감소했습니다. (현재 " +
+            state.stress +
+            "%)";
+          els.actionGuide.classList.add("notice");
+          renderStressAndItems();
+        }
+
+        function useCoffee() {
+          if (
+            state.phase !== "PLAYING" ||
+            state.items.coffee <= 0 ||
+            state.coffeeUsedThisCustomer
+          ) {
+            return;
+          }
+          state.items.coffee -= 1;
+          state.coffeeUsedThisCustomer = true;
+          state.remainingMs += COFFEE_TIME_EXTEND_SEC * 1000;
+          state.customerMaxMs = Math.max(state.customerMaxMs, state.remainingMs);
+          state.lastTickAt = Date.now();
+          playSoundEffect("recover");
+          els.actionGuide.textContent =
+            "아이스 커피로 정신이 번쩍! 이번 손님 제한 시간이 +" +
+            COFFEE_TIME_EXTEND_SEC +
+            "초 연장되었습니다.";
+          els.actionGuide.classList.add("notice");
+          renderStressAndItems();
+          updateTimerDisplay();
+        }
+
         function showFeedback(isCorrect, headingText, reasonText, choiceLabel) {
           const dayConfig = DAYS_CONFIG[state.dayIndex];
           const customer = CUSTOMERS[state.currentIndex];
@@ -2203,15 +2467,19 @@
           els.feedbackReason.textContent = reasonText;
           els.decisionDock.classList.add("hidden");
 
-          const isLastOfDay =
-            state.dayCustomerPos === dayConfig.customerIndices.length - 1;
-          const isFinalDay = state.dayIndex === DAYS_CONFIG.length - 1;
-          if (isLastOfDay) {
-            els.btnNext.textContent = isFinalDay
-              ? "최종 정산 보기"
-              : "Day " + dayConfig.day + " 정산 보기";
+          if (state.isFired) {
+            els.btnNext.textContent = "해고 통지서 확인";
           } else {
-            els.btnNext.textContent = "다음 손님";
+            const isLastOfDay =
+              state.dayCustomerPos === dayConfig.customerIndices.length - 1;
+            const isFinalDay = state.dayIndex === DAYS_CONFIG.length - 1;
+            if (isLastOfDay) {
+              els.btnNext.textContent = isFinalDay
+                ? "최종 정산 보기"
+                : "Day " + dayConfig.day + " 정산 보기";
+            } else {
+              els.btnNext.textContent = "다음 손님";
+            }
           }
 
           state.logs.push({
@@ -2244,11 +2512,18 @@
           } else {
             state.penalty += PENALTY_AMOUNT;
             state.wage = Math.max(MIN_WAGE, state.wage - WAGE_DEDUCTION);
+            state.stress = Math.min(STRESS_MAX, state.stress + STRESS_WRONG_DELTA);
+            if (state.stress >= STRESS_MAX) {
+              state.isFired = true;
+            }
+            const headingPrefix = state.isFired
+              ? "오답 및 스트레스 100% 도달! 해고 위기 · 벌금 "
+              : "오답입니다! 스트레스 +" + STRESS_WRONG_DELTA + "% · 벌금 ";
             showFeedback(
               false,
-              "오답입니다! 벌금 " +
+              headingPrefix +
                 formatWon(PENALTY_AMOUNT) +
-                " 부과 · 시급 -" +
+                " · 시급 -" +
                 formatWon(WAGE_DEDUCTION) +
                 " (현재 " +
                 formatWon(state.wage) +
@@ -2264,13 +2539,20 @@
           const customer = CUSTOMERS[state.currentIndex];
           state.penalty += PENALTY_AMOUNT;
           state.wage = Math.max(MIN_WAGE, state.wage - WAGE_DEDUCTION);
+          state.stress = Math.min(STRESS_MAX, state.stress + STRESS_WRONG_DELTA);
+          if (state.stress >= STRESS_MAX) {
+            state.isFired = true;
+          }
 
           const answerText = customer.correctAction === "APPROVE" ? "승인" : "거절";
+          const headingPrefix = state.isFired
+            ? "시간 초과 및 스트레스 100% 도달! 해고 위기 · 벌금 "
+            : "시간 초과입니다! 스트레스 +" + STRESS_WRONG_DELTA + "% · 벌금 ";
           showFeedback(
             false,
-            "시간 초과입니다! 벌금 " +
+            headingPrefix +
               formatWon(PENALTY_AMOUNT) +
-              " 부과 · 시급 -" +
+              " · 시급 -" +
               formatWon(WAGE_DEDUCTION) +
               " (현재 " +
               formatWon(state.wage) +
@@ -2288,20 +2570,22 @@
 
         function renderSummary(isFinal) {
           const dayConfig = DAYS_CONFIG[state.dayIndex];
-          state.phase = isFinal ? "FINISHED" : "DAY_SUMMARY";
+          const isFired = state.isFired;
+          state.phase = isFired ? "GAME_OVER" : isFinal ? "FINISHED" : "DAY_SUMMARY";
           stopTimer();
           closeModal();
-          playSoundEffect("dayclear");
+          playSoundEffect(isFired ? "gameover" : "dayclear");
 
           els.gameStage.classList.add("hidden");
           els.summaryStage.classList.remove("hidden");
 
-          const bestWage = saveBestWage(state.wage);
-          const displayLogs = isFinal
-            ? state.logs
-            : state.logs.filter(function (entry) {
-                return entry.day === dayConfig.day;
-              });
+          const bestWage = isFired ? loadBestWage() : saveBestWage(state.wage);
+          const displayLogs =
+            isFired || isFinal
+              ? state.logs
+              : state.logs.filter(function (entry) {
+                  return entry.day === dayConfig.day;
+                });
           const correctInScope = displayLogs.filter(function (entry) {
             return entry.isCorrect;
           }).length;
@@ -2309,7 +2593,16 @@
           const accuracyPct =
             totalInScope > 0 ? Math.round((correctInScope / totalInScope) * 100) : 0;
 
-          if (isFinal) {
+          els.summaryTitle.classList.toggle("fired", isFired);
+
+          if (isFired) {
+            els.summaryTitle.textContent =
+              "게임 오버 · 스트레스 과부하로 해고되었습니다";
+            els.btnNextDay.classList.add("hidden");
+            els.nextRulePreview.classList.add("hidden");
+            els.summaryGradeText.textContent =
+              "피로도(스트레스)가 100%에 도달해 야간 근무 도중 해고 처리되었습니다. 카운터의 박카스와 커피를 전략적으로 사용해 다시 도전해 보세요.";
+          } else if (isFinal) {
             els.summaryTitle.textContent = "최종 야간 근무 정산 (Day 1~3 완료)";
             els.btnNextDay.classList.add("hidden");
             els.nextRulePreview.classList.add("hidden");
@@ -2357,7 +2650,9 @@
 
           els.statFinalWage.textContent = formatWon(state.wage);
           els.statTotalPenalty.textContent = formatWon(state.penalty);
-          els.statAccuracyLabel.textContent = isFinal
+          els.statAccuracyLabel.textContent = isFired
+            ? "해고 전 정답 수"
+            : isFinal
             ? "전체 정답 수"
             : "Day " + dayConfig.day + " 정답 수";
           els.statAccuracy.textContent =
@@ -2395,6 +2690,11 @@
         function handleNext() {
           if (state.phase !== "FEEDBACK") return;
 
+          if (state.isFired) {
+            renderSummary(true);
+            return;
+          }
+
           const dayConfig = DAYS_CONFIG[state.dayIndex];
           if (state.dayCustomerPos < dayConfig.customerIndices.length - 1) {
             state.dayCustomerPos += 1;
@@ -2423,7 +2723,15 @@
           state.wage = BASE_WAGE;
           state.penalty = 0;
           state.correctCount = 0;
+          state.stress = 0;
+          state.items = {
+            bacchus: INITIAL_BACCHUS_COUNT,
+            coffee: INITIAL_COFFEE_COUNT
+          };
+          state.coffeeUsedThisCustomer = false;
+          state.isFired = false;
           state.logs = [];
+          els.summaryTitle.classList.remove("fired");
           renderCustomer();
         }
 
@@ -2461,6 +2769,8 @@
         });
 
         els.btnMute.addEventListener("click", toggleMute);
+        els.btnItemBacchus.addEventListener("click", useBacchus);
+        els.btnItemCoffee.addEventListener("click", useCoffee);
         els.btnApprove.addEventListener("click", function () {
           handleJudgment("APPROVE");
         });
