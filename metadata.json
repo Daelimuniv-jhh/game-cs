@@ -1,0 +1,6 @@
+{
+  "name": "심야 편의점 진상 손님 검수 게임",
+  "description": "단일 index.html로 만든 심야 편의점 서류 검수 및 시급 정산 웹 게임 (1단계)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
